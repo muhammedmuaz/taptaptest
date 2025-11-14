@@ -4,23 +4,72 @@ import 'package:http/http.dart' as http;
 import 'package:taptaptest/core/error/exceptions.dart';
 import 'package:taptaptest/features/product/data/models/product_model.dart';
 
+class ProductListResponse {
+  final List<ProductModel> products;
+  final int total;
+  ProductListResponse({required this.products, required this.total});
+}
+
 class ProductApiDataSource {
   final http.Client client;
   final String _baseUrl = 'https://dummyjson.com';
 
   ProductApiDataSource({required this.client});
 
-  Future<List<ProductModel>> getProducts() async {
+  Future<ProductListResponse> getProducts(int limit, int skip) async {
     try {
       final response = await client.get(
-        Uri.parse('$_baseUrl/products'),
+        Uri.parse('$_baseUrl/products?limit=$limit&skip=$skip'),
         headers: {'Content-Type': 'application/json'},
       );
-      
       final dynamic data = _handleResponse(response);
       final List<dynamic> productList = data['products'];
-      return productList.map((json) => ProductModel.fromJson(json)).toList();
+      return ProductListResponse(
+        products: productList.map((json) => ProductModel.fromJson(json)).toList(),
+        total: data['total'],
+      );
+    } on SocketException {
+      throw FetchDataException("No Internet connection.");
+    } on ApiExceptions {
+      rethrow;
+    } catch (e) {
+      throw ApiExceptions("An unexpected error occurred: ${e.toString()}");
+    }
+  }
 
+  Future<ProductListResponse> searchProducts(String query, int limit, int skip) async {
+    try {
+      final response = await client.get(
+        Uri.parse('$_baseUrl/products/search?q=$query&limit=$limit&skip=$skip'),
+        headers: {'Content-Type': 'application/json'},
+      );
+      final dynamic data = _handleResponse(response);
+      final List<dynamic> productList = data['products'];
+      return ProductListResponse(
+        products: productList.map((json) => ProductModel.fromJson(json)).toList(),
+        total: data['total'],
+      );
+    } on SocketException {
+      throw FetchDataException("No Internet connection.");
+    } on ApiExceptions {
+      rethrow;
+    } catch (e) {
+      throw ApiExceptions("An unexpected error occurred: ${e.toString()}");
+    }
+  }
+
+  Future<ProductListResponse> getProductsByCategory(String category, int limit, int skip) async {
+     try {
+      final response = await client.get(
+        Uri.parse('$_baseUrl/products/category/$category?limit=$limit&skip=$skip'),
+        headers: {'Content-Type': 'application/json'},
+      );
+      final dynamic data = _handleResponse(response);
+      final List<dynamic> productList = data['products'];
+      return ProductListResponse(
+        products: productList.map((json) => ProductModel.fromJson(json)).toList(),
+        total: data['total'],
+      );
     } on SocketException {
       throw FetchDataException("No Internet connection.");
     } on ApiExceptions {
@@ -76,7 +125,7 @@ class ProductApiDataSource {
         Uri.parse('$_baseUrl/products/$id'),
         headers: {'Content-Type': 'application/json'},
       );
-      _handleResponse(response); // Throws an exception if not successful
+      _handleResponse(response);
     } on SocketException {
       throw FetchDataException("No Internet connection.");
     } on ApiExceptions {
@@ -86,7 +135,6 @@ class ProductApiDataSource {
     }
   }
 
-  // --- Helper function to throw custom exceptions ---
   dynamic _handleResponse(http.Response response) {
     final responseBody = json.decode(response.body);
     final String? message = responseBody is Map ? responseBody['message'] : null;

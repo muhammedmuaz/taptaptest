@@ -50,8 +50,14 @@ class Product extends Equatable {
 }
 
 abstract class ProductRepository {
-  Future<List<Product>> getProducts();
+  Future<Map<String, dynamic>> getProducts(int limit, int skip);
+  
+  Future<Map<String, dynamic>> searchProducts(String query, int limit, int skip);
+  
+  Future<Map<String, dynamic>> getProductsByCategory(String category, int limit, int skip);
+
   Future<Product> addProduct(Product product);
   Future<Product> updateProduct(Product product);
   Future<void> deleteProduct(int id);
 }
+

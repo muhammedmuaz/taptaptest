@@ -2,7 +2,7 @@ import 'dart:io';
 
 class ApiExceptions implements Exception {
   final String? _message;
-  final int? errorCode; // Optional error code
+  final int? errorCode;
 
   ApiExceptions([this._message, this.errorCode]);
 
@@ -12,7 +12,6 @@ class ApiExceptions implements Exception {
   }
 }
 
-// Specific Exception Classes with Shorter Messages
 class FetchDataException extends ApiExceptions {
   FetchDataException([message])
       : super(

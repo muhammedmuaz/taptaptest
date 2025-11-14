@@ -14,10 +14,6 @@ class ResponsiveProductTable extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        
-        // --- YAHAN DEKHEIN: IMPORTANT FIX ---
-        // Breakpoint ko raw pixels (800) par check karein, .w par nahi.
-        // Yeh ab aapke main_layout.dart ke breakpoint se match karega.
         if (constraints.maxWidth > 800) {
           return _buildDataTable(context, state);
         } else {
@@ -30,7 +26,27 @@ class ResponsiveProductTable extends StatelessWidget {
   Widget _buildDataTable(BuildContext context, ProductState state) {
     final currencyFormat = NumberFormat.simpleCurrency();
     final theme = Theme.of(context);
-    final TextStyle? headingStyle = theme.dataTableTheme.headingTextStyle;
+    DataColumn _buildSortableColumn(
+      String label,
+      ProductSortColumn column,
+    ) {
+      return DataColumn(
+        label: Row(
+          children: [
+            Text(label),
+            if (state.sortColumn == column)
+              Icon(
+                state.sortAscending ? Icons.arrow_upward : Icons.arrow_downward,
+                size: 16.sp,
+                color: theme.colorScheme.primary,
+              ),
+          ],
+        ),
+        onSort: (columnIndex, ascending) {
+          context.read<ProductBloc>().add(SortColumn(column));
+        },
+      );
+    }
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -39,13 +55,15 @@ class ResponsiveProductTable extends StatelessWidget {
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: DataTable(
+            sortColumnIndex: state.sortColumn?.index,
+            sortAscending: state.sortAscending,
             columns: [
-              DataColumn(label: Text('ID', style: headingStyle)),
-              DataColumn(label: Text('Name', style: headingStyle)),
-              DataColumn(label: Text('Category', style: headingStyle)),
-              DataColumn(label: Text('Price', style: headingStyle)),
-              DataColumn(label: Text('Stock', style: headingStyle)),
-              DataColumn(label: Text('Actions', style: headingStyle)),
+              _buildSortableColumn('ID', ProductSortColumn.id),
+              _buildSortableColumn('Name', ProductSortColumn.name),
+              _buildSortableColumn('Category', ProductSortColumn.category),
+              _buildSortableColumn('Price', ProductSortColumn.price),
+              _buildSortableColumn('Stock', ProductSortColumn.stock),
+              const DataColumn(label: Text('Actions')),
             ],
             rows: state.filteredProducts.map((product) {
               return DataRow(
@@ -65,8 +83,7 @@ class ResponsiveProductTable extends StatelessWidget {
                     Row(
                       children: [
                         IconButton(
-                          // --- YAHAN DEKHEIN: Icon update ---
-                          icon: const Icon(Icons.edit), // Changed
+                          icon: const Icon(Icons.edit),
                           tooltip: 'Edit',
                           onPressed: () {
                             showDialog(
@@ -96,15 +113,15 @@ class ResponsiveProductTable extends StatelessWidget {
       ),
     );
   }
-
   Widget _buildListView(BuildContext context, ProductState state) {
     final theme = Theme.of(context);
     final currencyFormat = NumberFormat.simpleCurrency();
 
+    final listProducts = state.filteredProducts;
     return ListView.builder(
-      itemCount: state.filteredProducts.length,
+      itemCount: listProducts.length,
       itemBuilder: (context, index) {
-        final product = state.filteredProducts[index];
+        final product = listProducts[index];
         return Card(
           margin: EdgeInsets.symmetric(horizontal: 4.w, vertical: 4.h),
           child: ListTile(

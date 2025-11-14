@@ -10,18 +10,47 @@ class ProductRepositoryImpl implements ProductRepository {
   ProductRepositoryImpl(this.dataSource);
 
   @override
-  Future<List<Product>> getProducts() async {
+  Future<Map<String, dynamic>> getProducts(int limit, int skip) async {
     try {
-      final productModels = await dataSource.getProducts();
-      return productModels;
+      final response = await dataSource.getProducts(limit, skip);
+      return {'products': response.products, 'total': response.total};
     } on ApiExceptions {
-      rethrow; // Pass the specific, user-friendly exception up to the BLoC
+      rethrow;
     } on SocketException {
       throw FetchDataException("No Internet connection.");
     } catch (e) {
       throw ApiExceptions("Repository error: ${e.toString()}");
     }
   }
+
+  @override
+  Future<Map<String, dynamic>> searchProducts(String query, int limit, int skip) async {
+     try {
+      final response = await dataSource.searchProducts(query, limit, skip);
+      return {'products': response.products, 'total': response.total};
+    } on ApiExceptions {
+      rethrow;
+    } on SocketException {
+      throw FetchDataException("No Internet connection.");
+    } catch (e) {
+      throw ApiExceptions("Repository error: ${e.toString()}");
+    }
+  }
+
+  @override
+  Future<Map<String, dynamic>> getProductsByCategory(String category, int limit, int skip) async {
+     try {
+      final response = await dataSource.getProductsByCategory(category, limit, skip);
+      return {'products': response.products, 'total': response.total};
+    } on ApiExceptions {
+      rethrow;
+    } on SocketException {
+      throw FetchDataException("No Internet connection.");
+    } catch (e) {
+      throw ApiExceptions("Repository error: ${e.toString()}");
+    }
+  }
+
 
   @override
   Future<Product> addProduct(Product product) async {

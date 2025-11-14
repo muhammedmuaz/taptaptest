@@ -6,22 +6,36 @@ abstract class ProductEvent extends Equatable {
   List<Object> get props => [];
 }
 
-class ProductsFetched extends ProductEvent {}
+class FetchProducts extends ProductEvent {}
 
-class ProductSearched extends ProductEvent {
+class UpdateSearchQuery extends ProductEvent {
   final String query;
-  const ProductSearched(this.query);
+  const UpdateSearchQuery(this.query);
   @override
   List<Object> get props => [query];
 }
 
-class ProductFiltered extends ProductEvent {
+class UpdateCategory extends ProductEvent {
   final String category;
-  final bool? inStock;
-  const ProductFiltered({this.category = "All", this.inStock});
+  const UpdateCategory(this.category);
   @override
   List<Object> get props => [category];
 }
+
+class ChangePage extends ProductEvent {
+  final int page;
+  const ChangePage(this.page);
+  @override
+  List<Object> get props => [page];
+}
+
+class SortColumn extends ProductEvent {
+  final ProductSortColumn column;
+  const SortColumn(this.column);
+  @override
+  List<Object> get props => [column];
+}
+
 
 class ProductAdded extends ProductEvent {
   final Product product;
